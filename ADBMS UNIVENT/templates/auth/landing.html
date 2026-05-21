@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniVent — Welcome</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--gray-bg); }
+
+        .landing-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1.5rem;
+        }
+
+        .landing-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 5rem;
+            color: var(--red);
+            letter-spacing: 6px;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .landing-logo span { color: var(--black); }
+
+        .landing-tagline {
+            font-size: 0.9rem;
+            color: var(--gray);
+            letter-spacing: 0.5px;
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .landing-cards {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .role-card {
+            background: var(--white);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 2.5rem 3rem;
+            text-align: center;
+            text-decoration: none;
+            color: var(--black);
+            transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+            min-width: 220px;
+            cursor: pointer;
+        }
+
+        .role-card:hover {
+            border-color: var(--red);
+            box-shadow: 0 8px 32px rgba(192,0,29,0.12);
+            transform: translateY(-4px);
+        }
+
+        .role-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .role-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            color: var(--black);
+            margin-bottom: 0.4rem;
+        }
+
+        .role-desc {
+            font-size: 0.8rem;
+            color: var(--gray);
+            line-height: 1.5;
+        }
+
+        .role-card:hover .role-title { color: var(--red); }
+    </style>
+</head>
+<body>
+<div class="landing-wrap">
+    <div class="landing-logo">Uni<span>Vent</span></div>
+    <div class="landing-tagline">School Event Registration System &nbsp;·&nbsp; Choose your role to continue</div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="width:100%;max-width:500px;margin-bottom:1.5rem;">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">
+                        <span>{{ message }}</span>
+                        <button onclick="this.parentElement.remove()">✕</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="landing-cards">
+        <a href="{{ url_for('auth.login', user_type='student') }}" class="role-card">
+            <span class="role-icon">🎓</span>
+            <div class="role-title">Student</div>
+            <div class="role-desc">Browse events, register,<br>and track your registrations</div>
+        </a>
+        <a href="{{ url_for('auth.login', user_type='admin') }}" class="role-card">
+            <span class="role-icon">🛡️</span>
+            <div class="role-title">Admin</div>
+            <div class="role-desc">Manage events, students,<br>registrations, and analytics</div>
+        </a>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>UniVent &nbsp;|&nbsp; school_event_db</p>
+</footer>
+</body>
+</html>

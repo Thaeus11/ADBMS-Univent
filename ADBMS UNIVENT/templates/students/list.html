@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Students — UniVent{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Students</h1>
+        <p>All enrolled students recognized by the system</p>
+    </div>
+</div>
+
+<div class="search-bar">
+    <form method="GET" style="display:flex;gap:0.5rem;width:100%;">
+        <input type="text" name="q" placeholder="Search by name, student number, or email..."
+               value="{{ query }}" style="max-width:400px;">
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if query %}
+            <a href="{{ url_for('students.list_students') }}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if students %}
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Student No.</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Year Level</th>
+                <th>Course</th>
+                <th>Department</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in students %}
+            <tr>
+                <td style="font-weight:600;">{{ s.student_number }}</td>
+                <td>{{ s.full_name }}</td>
+                <td style="font-size:0.82rem;color:var(--gray);">{{ s.email }}</td>
+                <td>{{ s.year_level }}</td>
+                <td style="font-size:0.82rem;">{{ s.course_name }}</td>
+                <td style="font-size:0.82rem;">{{ s.department_name }}</td>
+                <td>
+                    <a href="{{ url_for('registrations.student_registrations', student_id=s.student_id) }}"
+                       class="btn btn-secondary btn-sm">View Events</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <h3>{{ 'No students matched your search' if query else 'No students found' }}</h3>
+        <p>{{ 'Try a different keyword.' if query else 'No enrolled students have been loaded into the system yet.' }}</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

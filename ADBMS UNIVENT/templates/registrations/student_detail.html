@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name if student else 'Student' }} — Registrations{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ student.full_name if student else 'Student' }}</h1>
+        <p>{{ student.student_number if student else '' }} &nbsp;|&nbsp; {{ student.course_name if student else '' }}</p>
+    </div>
+    <a href="{{ url_for('students.list_students') }}" class="btn btn-secondary">← Back to Students</a>
+</div>
+
+{% if registrations %}
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Event</th>
+                <th>Category</th>
+                <th>Date & Time</th>
+                <th>Venue</th>
+                <th>Registered At</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in registrations %}
+            <tr>
+                <td style="font-weight:500;">{{ r.event_name }}</td>
+                <td>{{ r.category_name }}</td>
+                <td>{{ r.event_date }} {{ r.event_time }}</td>
+                <td>{{ r.venue_name }}</td>
+                <td style="font-size:0.8rem;color:var(--gray);">{{ r.registered_at }}</td>
+                <td><span class="badge badge-{{ r.status|lower }}">{{ r.status }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>No registrations found</h3>
+        <p>This student hasn't registered for any events yet.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

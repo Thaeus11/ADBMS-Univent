@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Activity Logs — UniVent{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Activity Logs</h1>
+        <p>Complete history of all user actions in the system</p>
+    </div>
+</div>
+
+{% if logs %}
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>User</th>
+                <th>Role</th>
+                <th>Action</th>
+                <th>Description</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td style="color:var(--gray);font-size:0.8rem;">{{ log.log_id }}</td>
+                <td style="font-weight:500;">{{ log.user_name }}</td>
+                <td>
+                    <span class="badge {{ 'badge-confirmed' if log.user_type == 'admin' else 'badge-upcoming' }}">
+                        {{ log.user_type }}
+                    </span>
+                </td>
+                <td>
+                    <span style="font-family:monospace;font-size:0.82rem;color:var(--red);font-weight:600;">
+                        {{ log.action }}
+                    </span>
+                </td>
+                <td style="font-size:0.85rem;color:var(--gray-dark);">{{ log.description }}</td>
+                <td style="font-size:0.8rem;color:var(--gray);">{{ log.logged_at }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>No activity yet</h3>
+        <p>Actions will appear here as users interact with the system.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

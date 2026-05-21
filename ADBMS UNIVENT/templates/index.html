@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — UniVent{% endblock %}
+
+{% block content %}
+<div class="welcome-banner">
+    <div>
+        <h1>UniVent</h1>
+        <p>Manage campus events, track registrations, and view analytics.</p>
+    </div>
+    <a href="{{ url_for('events.create_event') }}" class="btn">+ Create Event</a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total Events</div>
+        <div class="stat-value">{{ total_events }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Students</div>
+        <div class="stat-value">{{ total_students }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Registrations</div>
+        <div class="stat-value">{{ total_registrations }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Upcoming Events</div>
+        <div class="stat-value">{{ upcoming_events }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Recent Events</div>
+    {% if recent_events %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Venue</th>
+                    <th>Slots</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in recent_events %}
+                <tr>
+                    <td><a href="{{ url_for('events.view_event', event_id=event.event_id) }}" style="color:var(--red);text-decoration:none;font-weight:500;">{{ event.event_name }}</a></td>
+                    <td>{{ event.event_date }}</td>
+                    <td>{{ event.category_name }}</td>
+                    <td>{{ event.venue_name }}</td>
+                    <td>
+                        {% if event.remaining_slots <= 0 %}
+                            <span class="badge badge-soldout">Out of Slots</span>
+                        {% elif event.remaining_slots <= 10 %}
+                            <span class="badge badge-limited">{{ event.remaining_slots }} left</span>
+                        {% else %}
+                            <span class="badge badge-available">{{ event.remaining_slots }} slots</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge badge-{{ event.status|lower }}">{{ event.status }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📅</div>
+        <h3>No events yet</h3>
+        <p>Create your first event to get started.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

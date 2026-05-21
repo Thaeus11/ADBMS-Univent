@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ event.event_name }} — UniVent{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ event.event_name }}</h1>
+        <p>Event Details</p>
+    </div>
+    <div style="display:flex;gap:0.5rem;">
+        <a href="{{ url_for('events.edit_event', event_id=event.event_id) }}" class="btn btn-secondary">Edit</a>
+        <a href="{{ url_for('registrations.event_registrations', event_id=event.event_id) }}" class="btn btn-primary">View Registrations</a>
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div class="card">
+        <div class="card-header">Event Information</div>
+        <div class="detail-info">
+            <div class="detail-row">
+                <span class="detail-label">Status</span>
+                <span class="badge badge-{{ event.status|lower }}">{{ event.status }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Category</span>
+                <span>{{ event.category_name }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Date & Time</span>
+                <span>{{ event.event_date }} at {{ event.event_time }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Venue</span>
+                <span>{{ event.venue_name }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Organizer</span>
+                <span>{{ event.organizer or '—' }}</span>
+            </div>
+            {% if event.description %}
+            <div class="detail-row">
+                <span class="detail-label">Description</span>
+                <span>{{ event.description }}</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="card">
+            <div class="card-header">Availability</div>
+            {% set pct = ((event.registered_count / event.max_attendees) * 100)|int if event.max_attendees > 0 else 0 %}
+            <div class="stat-value" style="font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--red);">
+                {{ event.remaining_slots }}
+            </div>
+            <div style="font-size:0.78rem;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;">Slots Remaining</div>
+
+            <div style="margin-top:1rem;">
+                <div class="slot-bar-wrap">
+                    <div class="slot-bar {{ 'full' if pct >= 100 else 'warn' if pct >= 80 else '' }}"
+                         style="width: {{ [pct, 100]|min }}%;"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--gray);margin-top:0.3rem;">
+                    <span>{{ event.registered_count }} registered</span>
+                    <span>{{ event.max_attendees }} max</span>
+                </div>
+            </div>
+
+            <div style="margin-top:1rem;">
+                {% if event.remaining_slots <= 0 %}
+                    <span class="badge badge-soldout" style="font-size:0.85rem;padding:0.35rem 0.75rem;">Out of Slots</span>
+                {% elif event.remaining_slots <= 10 %}
+                    <span class="badge badge-limited" style="font-size:0.85rem;padding:0.35rem 0.75rem;">Limited Slots</span>
+                {% else %}
+                    <span class="badge badge-available" style="font-size:0.85rem;padding:0.35rem 0.75rem;">Available</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Quick Actions</div>
+            <div style="display:flex;flex-direction:column;gap:0.5rem;">
+                <a href="{{ url_for('registrations.register') }}" class="btn btn-primary w-full" style="text-align:center;">Register Student</a>
+                <a href="{{ url_for('registrations.event_registrations', event_id=event.event_id) }}" class="btn btn-secondary w-full" style="text-align:center;">Manage Registrations</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

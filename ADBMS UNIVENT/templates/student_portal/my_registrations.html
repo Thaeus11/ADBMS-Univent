@@ -1,0 +1,93 @@
+{% extends "student_portal/base_student.html" %}
+{% block title %}My Registrations — UniVent{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>My Registrations</h1>
+        <p>All events you have registered for</p>
+    </div>
+    <a href="{{ url_for('student_portal.browse_events') }}" class="btn btn-primary">Browse Events</a>
+</div>
+
+{% if registrations %}
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Event</th>
+                <th>Category</th>
+                <th>Date & Time</th>
+                <th>Venue</th>
+                <th>Registered At</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in registrations %}
+            <tr>
+                <td style="font-weight:500;">{{ r.event_name }}</td>
+                <td>{{ r.category_name }}</td>
+                <td>{{ r.event_date }} {{ r.event_time }}</td>
+                <td>{{ r.venue_name }}</td>
+                <td style="font-size:0.8rem;color:var(--gray);">{{ r.registered_at }}</td>
+                <td><span class="badge badge-{{ r.status|lower }}">{{ r.status }}</span></td>
+                <td>
+                    {% if r.status == 'Confirmed' %}
+                    <button class="btn btn-danger btn-sm"
+                            onclick="openCancelModal('{{ r.event_name }}', {{ r.event_id }})">
+                        Cancel
+                    </button>
+                    {% else %}
+                    <span style="font-size:0.78rem;color:var(--gray);">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>No registrations yet</h3>
+        <p>You haven't registered for any events. Browse events to get started.</p>
+    </div>
+</div>
+{% endif %}
+
+<!-- Cancel Confirmation Modal -->
+<div id="cancelModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:999;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:10px;padding:2rem;max-width:400px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.2);">
+        <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:1px;color:var(--black);margin-bottom:0.5rem;">Cancel Registration</h3>
+        <p style="font-size:0.88rem;color:var(--gray);margin-bottom:1.5rem;">
+            Are you sure you want to cancel your registration for <strong id="modalEventName"></strong>?
+            This will free up your slot and cannot be undone.
+        </p>
+        <div style="display:flex;gap:0.75rem;">
+            <form id="cancelForm" method="POST">
+                <button type="submit" class="btn btn-danger">Yes, Cancel Registration</button>
+            </form>
+            <button class="btn btn-secondary" onclick="closeCancelModal()">Go Back</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function openCancelModal(eventName, eventId) {
+    document.getElementById('modalEventName').textContent = eventName;
+    document.getElementById('cancelForm').action = '/student/cancel/' + eventId;
+    const modal = document.getElementById('cancelModal');
+    modal.style.display = 'flex';
+}
+function closeCancelModal() {
+    document.getElementById('cancelModal').style.display = 'none';
+}
+// Close modal if clicking outside
+document.getElementById('cancelModal').addEventListener('click', function(e) {
+    if (e.target === this) closeCancelModal();
+});
+</script>
+{% endblock %}

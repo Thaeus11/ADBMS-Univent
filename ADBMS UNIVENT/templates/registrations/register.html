@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Register Student — UniVent{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Register Student</h1>
+        <p>Assign a student to an event</p>
+    </div>
+    <a href="{{ url_for('registrations.list_registrations') }}" class="btn btn-secondary">← Back</a>
+</div>
+
+<div class="card" style="max-width:600px;">
+    <form method="POST">
+        <div class="form-grid">
+            <div class="form-group full-width">
+                <label for="student_id">Student</label>
+                <select id="student_id" name="student_id" required>
+                    <option value="">— Select Student —</option>
+                    {% for s in students %}
+                    <option value="{{ s.student_id }}">{{ s.student_number }} — {{ s.full_name }} ({{ s.year_level }}, {{ s.course_name }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="event_id">Event</label>
+                <select id="event_id" name="event_id" required onchange="checkAvailability(this.value)">
+                    <option value="">— Select Event —</option>
+                    {% for event in events %}
+                    {% if event.status in ['Upcoming', 'Ongoing'] %}
+                    <option value="{{ event.event_id }}"
+                        data-remaining="{{ event.remaining_slots }}"
+                        {% if event.remaining_slots <= 0 %}disabled{% endif %}>
+                        {{ event.event_name }} — {{ event.event_date }}
+                        {% if event.remaining_slots <= 0 %} [OUT OF SLOTS]
+                        {% elif event.remaining_slots <= 10 %} [{{ event.remaining_slots }} slots left]
+                        {% else %} [{{ event.remaining_slots }} available]{% endif %}
+                    </option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+                <div id="availability-info" style="font-size:0.8rem;margin-top:0.35rem;color:var(--gray);"></div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Confirm Registration</button>
+            <a href="{{ url_for('registrations.list_registrations') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+function checkAvailability(eventId) {
+    const info = document.getElementById('availability-info');
+    if (!eventId) { info.textContent = ''; return; }
+    fetch('/api/availability/' + eventId)
+        .then(r => r.json())
+        .then(data => {
+            if (data.error) { info.textContent = ''; return; }
+            const status = data.availability_status;
+            const color = status === 'Out of Slots' ? 'var(--red)' : status === 'Limited Slots' ? '#e65100' : 'var(--gray)';
+            info.innerHTML = `<span style="color:${color};font-weight:600;">${status}</span> — ${data.remaining_slots} of ${data.max_attendees} slots remaining`;
+        });
+}
+</script>
+{% endblock %}

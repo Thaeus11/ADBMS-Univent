@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Analytics — UniVent{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Analytics</h1>
+        <p>Select an event to view its registration analytics</p>
+    </div>
+</div>
+
+{% if events %}
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Event</th>
+                <th>Date</th>
+                <th>Category</th>
+                <th>Venue</th>
+                <th>Registered</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in events %}
+            <tr>
+                <td style="font-weight:500;">{{ event.event_name }}</td>
+                <td>{{ event.event_date }}</td>
+                <td>{{ event.category_name }}</td>
+                <td>{{ event.venue_name }}</td>
+                <td>{{ event.registered_count }} / {{ event.max_attendees }}</td>
+                <td><span class="badge badge-{{ event.status|lower }}">{{ event.status }}</span></td>
+                <td>
+                    <a href="{{ url_for('analytics.event_analytics', event_id=event.event_id) }}" class="btn btn-primary btn-sm">View Analytics</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-icon">📊</div>
+        <h3>No events yet</h3>
+        <p>Create events and register students to start viewing analytics.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

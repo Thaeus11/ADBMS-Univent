@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Registrations — UniVent{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Registrations</h1>
+        <p>Select an event to manage its registrations</p>
+    </div>
+    <a href="{{ url_for('registrations.register') }}" class="btn btn-primary">+ Register Student</a>
+</div>
+
+{% if events %}
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Event Name</th>
+                <th>Date</th>
+                <th>Category</th>
+                <th>Registered</th>
+                <th>Remaining</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in events %}
+            <tr>
+                <td style="font-weight:500;">{{ event.event_name }}</td>
+                <td>{{ event.event_date }}</td>
+                <td>{{ event.category_name }}</td>
+                <td>{{ event.registered_count }} / {{ event.max_attendees }}</td>
+                <td>
+                    {% if event.remaining_slots <= 0 %}
+                        <span class="badge badge-soldout">Out of Slots</span>
+                    {% elif event.remaining_slots <= 10 %}
+                        <span class="badge badge-limited">{{ event.remaining_slots }}</span>
+                    {% else %}
+                        <span class="badge badge-available">{{ event.remaining_slots }}</span>
+                    {% endif %}
+                </td>
+                <td><span class="badge badge-{{ event.status|lower }}">{{ event.status }}</span></td>
+                <td>
+                    <a href="{{ url_for('registrations.event_registrations', event_id=event.event_id) }}" class="btn btn-secondary btn-sm">Manage</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>No events to show</h3>
+        <p>Create events first before managing registrations.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

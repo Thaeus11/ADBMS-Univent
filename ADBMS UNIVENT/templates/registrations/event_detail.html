@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ event.event_name }} Registrations — UniVent{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ event.event_name }}</h1>
+        <p>{{ registrations|length }} registrant(s) &nbsp;|&nbsp; {{ event.remaining_slots }} slots remaining</p>
+    </div>
+    <div style="display:flex;gap:0.5rem;">
+        <a href="{{ url_for('registrations.register') }}" class="btn btn-primary">+ Register Student</a>
+        <a href="{{ url_for('registrations.list_registrations') }}" class="btn btn-secondary">← Back</a>
+    </div>
+</div>
+
+{% if registrations %}
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Student No.</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Year</th>
+                <th>Course</th>
+                <th>Department</th>
+                <th>Registered At</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in registrations %}
+            <tr>
+                <td style="font-weight:600;">{{ r.student_number }}</td>
+                <td>{{ r.full_name }}</td>
+                <td style="font-size:0.8rem;color:var(--gray);">{{ r.email }}</td>
+                <td>{{ r.year_level }}</td>
+                <td style="font-size:0.8rem;">{{ r.course_name }}</td>
+                <td style="font-size:0.8rem;">{{ r.department_name }}</td>
+                <td style="font-size:0.8rem;color:var(--gray);">{{ r.registered_at }}</td>
+                <td><span class="badge badge-{{ r.status|lower }}">{{ r.status }}</span></td>
+                <td>
+                    <div style="display:flex;gap:0.3rem;">
+                        {% if r.status == 'Confirmed' %}
+                        <form method="POST" action="{{ url_for('registrations.mark_attended', registration_id=r.registration_id) }}">
+                            <input type="hidden" name="event_id" value="{{ event.event_id }}">
+                            <button type="submit" class="btn btn-secondary btn-sm">Attended</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('registrations.cancel_registration') }}"
+                              onsubmit="return confirm('Cancel this registration?')">
+                            <input type="hidden" name="student_id" value="{{ r.student_id }}">
+                            <input type="hidden" name="event_id" value="{{ event.event_id }}">
+                            <input type="hidden" name="redirect_event_id" value="{{ event.event_id }}">
+                            <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>No registrations yet</h3>
+        <p>No students have registered for this event.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
